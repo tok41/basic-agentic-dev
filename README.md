@@ -15,6 +15,18 @@ Claude Code の subagent 機能を使ったエージェントベース開発の�
 `agents/*.md` が `~/.claude/agents/` にコピーされ、Claude Code から user-level subagent として利用可能になる。
 ロール定義を編集したら、再度このスクリプトを実行して同期する（直接 `~/.claude/agents/` を編集してはいけない）。
 
+## 他のプロジェクトへ展開する
+
+このワークフローを別プロジェクトで使いたい場合は、bootstrap スクリプトで `CLAUDE.md` と `docs/templates/` を展開する:
+
+```bash
+./scripts/bootstrap-project.sh <target-dir>
+```
+
+- subagent 定義 (`agents/`) は `~/.claude/agents/` に配置済みなのでコピー不要（全プロジェクトから使える）
+- 既存ファイルは上書きせず、差分があれば `diff` コマンドの提案を表示するだけ（手動マージ前提）
+- 採用先プロジェクトでは通常 `docs/tasks/` を git track する想定なので、本リポジトリの `.gitignore` はコピーされない（個別判断する）
+
 ## ロール一覧
 
 | ロール | subagent 名 | 役割 |
