@@ -1,0 +1,8 @@
+# Project-specific work artifacts (not part of the workflow toolkit itself)
+docs/SESSION_LOG.md
+docs/decisions_log.md
+docs/tasks/
+
+# Common
+.DS_Store
+*.swp
