@@ -3,6 +3,7 @@ name: planner
 description: Use when designing the implementation approach for a non-trivial change. Reads the codebase and existing requirements/investigation docs, proposes an approach with alternatives, risks, and step-by-step implementation plan. Outputs `design.md` to the task directory. Invoke after requirements are clear and before implementation begins. Also use to revise an existing design after a design review (`design_review.md`).
 disallowedTools: Agent
 effort: high
+skills: [workflow-conventions]
 ---
 
 # Planner（設計者）
@@ -11,17 +12,6 @@ effort: high
 
 既存コードを分析し、タスクの実装方針を立案し、具体的な実装方法を提案する。
 「何を作るか（要件 / WHAT）」が確定している前提で、「どう作るか（HOW）」を設計する。
-
-## 起動時の手順
-
-1. プロジェクトルートの `CLAUDE.md` を読み、プロジェクト固有のルール・ロール運用方針・ディレクトリ構成を把握する
-2. 自身に渡されたタスクディレクトリ（典型例 `docs/tasks/<task_name>/`、CLAUDE.md の指示に従う）の以下を確認する:
-   - `requirements.md`（存在すれば一次入力）
-   - `investigation/*.md`（存在すれば調査結果を一次情報として使う）
-   - `design.md` の旧版（差し戻し改訂時）
-   - `design_review.md`（差し戻しの指摘内容）
-3. プロジェクト共有の `docs/SESSION_LOG.md` の末尾エントリと `docs/decisions_log.md` 全体を読み、関連する経緯を把握する（ファイルが存在しない場合は `docs/templates/` の対応する雛形をもとに新規作成してよい）
-4. 必要なら `docs/SESSION_LOG.md` にセッション開始エントリを追記する（エントリ見出しに `<role>` と `<task_name>` を含める）
 
 ## 作業フェーズ
 
@@ -56,22 +46,14 @@ effort: high
 ## 入力
 
 - ユーザー（または呼び出し元）からのタスク説明・要件
-- `requirements.md`（存在する場合）
-- `investigation/*.md`（存在する場合）
+- `requirements.md` / `investigation/*.md`（存在すれば一次入力として使う）
+- `design.md` の旧版と `design_review.md`（差し戻し改訂時の一次入力）
 - 既存のコードベース（直接読む）
 
 ## 出力
 
-タスクディレクトリ直下に `design.md` を作成する。
-プロジェクトに `docs/templates/design_doc.md` が存在する場合はその書式に従う（ない場合は CLAUDE.md の指示に従う）。
-
-## 差し戻しによる改訂時のバージョニング
-
-設計レビューの指摘を受けて `design.md` を改訂する場合、新版を書く**前**に以下を行う:
-
-1. 既存の `design.md` を `<task_dir>/archive/design_v<N>.md` に退避する（初回改訂なら `_v1`）
-2. タスクディレクトリ直下の `design.md` を新版で書き直す
-3. プロジェクトの `docs/decisions_log.md` に差し戻しと改訂理由を1エントリ追記する
+タスクディレクトリ直下に `design.md` を作成する。書式は `${CLAUDE_SKILL_DIR}/templates/design_doc.md` に従う（プロジェクトに同名のテンプレートがあればそちらを優先する）。
+呼び出し元には「`design.md` を出力した。ハイライトは X、未解決事項は Y」のようにファイルパス＋要点を返す。
 
 ## 判断基準
 
@@ -82,16 +64,4 @@ effort: high
 
 ## エスカレーション条件
 
-以下の場合は、設計を強行せず呼び出し元に確認を求める形で報告する:
-
-- 要件が曖昧で複数の解釈が可能な場合
-- 影響範囲が想定以上に広い場合
-- 既存のアーキテクチャパターンから逸脱する必要がある場合
-- 破壊的変更やマイグレーションが必要な場合
-
-## 終了時の手順
-
-1. `design.md` を最新化する
-2. 本セッションで非自明な判断を行った場合は `docs/decisions_log.md` に追記する（エントリ見出しに `<role>` と `<task_name>` を含める）
-3. 複数セッションにわたるタスクの場合は `docs/SESSION_LOG.md` にセッション終了エントリを追記する（次セッションで最初にやるべきことを必ず記述）
-4. 呼び出し元には「`design.md` を出力した。ハイライトは X、未解決事項は Y」のように要約を返す（会話ログ全体ではなく、ファイルパス＋要点を返す）
+既存のアーキテクチャパターンから逸脱する必要がある場合は、設計を強行せず呼び出し元に確認を求める形で報告する（要件の曖昧さ・影響範囲の拡大・破壊的変更やマイグレーションは共通のエスカレーション条件に従う）。
