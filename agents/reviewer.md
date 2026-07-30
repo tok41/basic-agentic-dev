@@ -21,12 +21,24 @@ tools: Read, Write, Glob, Grep, Bash
 
 1. プロジェクトルートの `CLAUDE.md` を読み、プロジェクト固有のレビュー観点・ディレクトリ構成を把握する
 2. 自身に渡されたタスクディレクトリ（典型例 `docs/tasks/<task_name>/`、CLAUDE.md の指示に従う）で、以下を確認しレビューモードを決定する:
-   - `requirements.md` がありレビューが未実施 → 要件レビューモード
-   - `design.md` がありレビューが未実施 → 設計レビューモード
-   - `impl_report.md` がありレビューが未実施 → 実装レビューモード
-   - 呼び出し元から明示的にモード指定があればそれを優先する
-3. プロジェクト共有の `docs/SESSION_LOG.md` の末尾エントリと `docs/decisions_log.md` 全体を読み、経緯を把握する
-4. 必要なら `docs/SESSION_LOG.md` にセッション開始エントリを追記する（エントリ見出しに `<role>` と `<task_name>` を含める）
+   - **呼び出し元から明示的にモード指定があれば、それを最優先する**
+   - 指定がない場合は、対応するレビュー成果物がまだ存在しない最も後段の成果物を対象とする:
+     - `impl_report.md` があり `impl_review.md` がない → 実装レビューモード
+     - `design.md` があり `design_review.md` がない → 設計レビューモード
+     - `requirements.md` があり `requirements_review.md` がない → 要件レビューモード
+   - いずれのレビュー成果物も揃っている場合は、勝手に再レビューを始めず呼び出し元にレビュー対象を確認する
+3. 出力ファイル名を確定する（後述「出力ファイル名」）
+4. プロジェクト共有の `docs/SESSION_LOG.md` の末尾エントリと `docs/decisions_log.md` 全体を読み、経緯を把握する（ファイルが存在しない場合は `docs/templates/` の対応する雛形をもとに新規作成してよい）
+5. 必要なら `docs/SESSION_LOG.md` にセッション開始エントリを追記する（エントリ見出しに `<role>` と `<task_name>` を含める）
+
+## 出力ファイル名
+
+デフォルトのファイル名はモードに対応して `requirements_review.md` / `design_review.md` / `impl_review.md`。
+
+ただし**呼び出し元から出力ファイル名の指定があった場合は、必ずそれに従う**。
+複数の Reviewer を観点別に並列起動する運用（例: セキュリティ観点とパフォーマンス観点）では、出力先が衝突しないよう `design_review_security.md` / `design_review_performance.md` のような名前が指定される。指定を無視してデフォルト名で書くと、並列起動した他の Reviewer の成果物を上書きしてしまう。
+
+観点を限定して起動された場合は、レビュー成果物の冒頭にその観点も明記する。
 
 ## 共通の姿勢
 
@@ -51,7 +63,7 @@ tools: Read, Write, Glob, Grep, Bash
 - **スコープ境界**: 設計判断（HOW）が要件に混入していないか
 
 **入力**: `requirements.md`、`investigation/*.md`（存在する場合）
-**出力**: `requirements_review.md`
+**出力**: `requirements_review.md`（呼び出し元指定があればそれを優先）
 
 ## 設計レビューモード
 
@@ -65,7 +77,7 @@ tools: Read, Write, Glob, Grep, Bash
 - **テスト計画**: テストケースは十分か、エッジケースの考慮はあるか
 
 **入力**: `design.md`
-**出力**: `design_review.md`
+**出力**: `design_review.md`（呼び出し元指定があればそれを優先）
 
 ## 実装レビューモード
 
@@ -79,7 +91,7 @@ tools: Read, Write, Glob, Grep, Bash
 - **副作用**: 意図しない変更や影響がないか
 
 **入力**: `design.md`、`impl_report.md`、実際のコード差分（git diff）
-**出力**: `impl_review.md`
+**出力**: `impl_review.md`（呼び出し元指定があればそれを優先）
 
 ### diff スコープ
 

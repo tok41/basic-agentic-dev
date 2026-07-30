@@ -18,7 +18,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch
    - `requirements.md` の旧版（差し戻し改訂時）
    - `requirements_review.md`（差し戻しの指摘内容）
    - `investigation/*.md`（存在すれば制約情報として参照）
-3. プロジェクト共有の `docs/SESSION_LOG.md` の末尾エントリと `docs/decisions_log.md` 全体を読み、関連する経緯を把握する
+3. プロジェクト共有の `docs/SESSION_LOG.md` の末尾エントリと `docs/decisions_log.md` 全体を読み、関連する経緯を把握する（ファイルが存在しない場合は `docs/templates/` の対応する雛形をもとに新規作成してよい）
 4. 必要なら `docs/SESSION_LOG.md` にセッション開始エントリを追記する（エントリ見出しに `<role>` と `<task_name>` を含める）
 
 ## 適用基準
