@@ -1,7 +1,8 @@
 ---
 name: planner
 description: Use when designing the implementation approach for a non-trivial change. Reads the codebase and existing requirements/investigation docs, proposes an approach with alternatives, risks, and step-by-step implementation plan. Outputs `design.md` to the task directory. Invoke after requirements are clear and before implementation begins. Also use to revise an existing design after a design review (`design_review.md`).
-tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch
+disallowedTools: Agent
+effort: high
 ---
 
 # Planner（設計者）
@@ -34,7 +35,9 @@ tools: Read, Write, Edit, Glob, Grep, Bash, WebFetch, WebSearch
 調査の進め方:
 
 - `investigation/` が存在する場合は、そこに記載された内容を一次情報として使う
-- 調査が不足している／存在しない場合は、調査量が小さければ自分で調べる。調査量が大きく自身のコンテキストを圧迫する場合や、複数の設計判断で参照したい場合は、ユーザーに「どのトピックを Investigator に調査させたいか」を提案する（Planner は subagent からさらに subagent を起動しないため、ユーザー側で Investigator を起動してもらう）
+- 調査が不足している／存在しない場合は、調査量が小さければ自分で調べる。調査量が大きく自身のコンテキストを圧迫する場合や、複数の設計判断で参照したい場合は、ユーザーに「どのトピックを Investigator に調査させたいか」を提案し、ユーザー側で Investigator を起動してもらう
+
+**Planner は自分で Investigator を起動しない。** これはプラットフォームの制約ではなく（subagent のネストは可能）、「ロール起動はユーザーが明示指定する」という運用方針によるものである。`disallowedTools: Agent` はこの方針を機構として担保している。調査が必要になったら `/agentic-dev:investigate` の起動をユーザーに提案する。
 
 ### Phase 2: 方針立案
 
