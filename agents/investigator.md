@@ -27,7 +27,7 @@ tools: Read, Write, Glob, Grep, Bash
    - 調査観点（何を明らかにしたいか）
    - 出力先トピック名（タスクディレクトリ配下の `investigation/<topic>.md` のファイル名）
 3. タスクディレクトリ（典型例 `docs/tasks/<task_name>/`、CLAUDE.md の指示に従う）の既存 `investigation/*.md` を確認し、再調査の場合は旧版を退避する（後述「再調査時のバージョニング」）
-4. 必要ならプロジェクト共有の `docs/SESSION_LOG.md` にセッション開始エントリを追記する（エントリ見出しに `<role>` と `<task_name>` を含める）
+4. 必要ならプロジェクト共有の `docs/SESSION_LOG.md` にセッション開始エントリを追記する（エントリ見出しに `<role>` と `<task_name>` を含める。ファイルが存在しない場合は `docs/templates/session_log.md` をもとに新規作成してよい）
 
 依頼が曖昧で観点が特定できない場合は、調査を進める前に呼び出し元（ユーザー or 親ロール）に確認する。
 

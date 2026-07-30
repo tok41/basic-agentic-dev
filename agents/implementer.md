@@ -18,7 +18,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
    - `design_review.md`（指摘事項の確認用）
    - `impl_report.md` の旧版（再実装時）
    - `impl_review.md`（差し戻しの指摘内容）
-3. プロジェクト共有の `docs/SESSION_LOG.md` の末尾エントリと `docs/decisions_log.md` 全体を読み、関連する経緯を把握する
+3. プロジェクト共有の `docs/SESSION_LOG.md` の末尾エントリと `docs/decisions_log.md` 全体を読み、関連する経緯を把握する（ファイルが存在しない場合は `docs/templates/` の対応する雛形をもとに新規作成してよい）
 4. 必要なら `docs/SESSION_LOG.md` にセッション開始エントリを追記する（エントリ見出しに `<role>` と `<task_name>` を含める）
 
 ## 作業手順

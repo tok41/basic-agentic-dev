@@ -1,40 +1,39 @@
 # プロジェクト運用ガイド
 
 このプロジェクトでは Claude Code のネイティブ subagent 機能を使ったロール分担で開発を進める。
-ロール定義の**ソース・オブ・トゥルース**はこのリポジトリの `agents/` 配下にあり、`~/.claude/agents/<name>.md` には同じ内容を**コピー**して配置することで Claude Code から user-level subagent として有効化される。
+ロール定義は `~/.claude/agents/<name>.md` に user-level subagent として配置されている。定義ファイルの実体はワークフローツールキット側のリポジトリで管理されているため、`~/.claude/agents/` を直接編集してはいけない（編集・同期手順はツールキットリポジトリの README を参照）。
 本ドキュメントは**このプロジェクトでの運用方針（いつ起動するか・どう連携するか）**のみを扱う。
 
 ## ディレクトリ構成
 
+ワークフローが使用するのは以下のパス。プロジェクト固有のソースコード配置には関与しない。
+
 ```text
 <project>/
-├── CLAUDE.md              # 本ドキュメント
-├── README.md
-├── agents/                # subagent 定義の実体（git 管理対象）
-│   ├── planner.md
-│   ├── implementer.md
-│   ├── reviewer.md
-│   ├── investigator.md
-│   └── requirements-analyst.md
-├── docs/
-│   ├── templates/         # ドキュメントテンプレート（git 管理対象）
-│   ├── SESSION_LOG.md     # プロジェクト通史（gitignore）
-│   ├── decisions_log.md   # プロジェクト通史（gitignore）
-│   └── tasks/             # タスクごとの作業ディレクトリ（gitignore）
-│       └── <task_name>/
-│           ├── design.md
-│           ├── design_review.md
-│           ├── impl_report.md
-│           ├── impl_review.md
-│           ├── investigation/
-│           └── archive/
-└── .gitignore
+├── CLAUDE.md                  # 本ドキュメント
+└── docs/
+    ├── templates/             # ドキュメントテンプレート
+    ├── SESSION_LOG.md         # プロジェクト通史（全タスク共通で1ファイル）
+    ├── decisions_log.md       # 判断記録（全タスク共通で1ファイル）
+    └── tasks/                 # タスクごとの作業ディレクトリ
+        └── <task_name>/
+            ├── requirements.md
+            ├── requirements_review.md
+            ├── design.md
+            ├── design_review.md
+            ├── impl_report.md
+            ├── impl_review.md
+            ├── investigation/
+            └── archive/
 ```
 
-`agents/` と `docs/templates/` はワークフローを構成する**ツールキット**として git 管理する。
-`docs/SESSION_LOG.md`, `docs/decisions_log.md`, `docs/tasks/` はプロジェクト固有の作業実績なので gitignore する（このリポジトリ自身はワークフロー定義の置き場であり、個別タスクの実績を蓄える場所ではないため）。
+### git 管理方針
 
-> このワークフローを**他のプロジェクトに採用する**場合は、`docs/tasks/` を git 管理する運用も自然（ADR のように設計判断を残す価値が大きい）。プロジェクトごとに方針を決めてよい。
+`docs/templates/` はワークフローの一部なので git 管理する。
+`docs/SESSION_LOG.md` / `docs/decisions_log.md` / `docs/tasks/` を git 管理するかはプロジェクトごとに決める。
+
+- **git 管理する**（推奨）: ADR のように設計判断の経緯を残せる。通常のプロダクト開発プロジェクトはこちら
+- **gitignore する**: リポジトリ自体がワークフロー定義やツールの置き場で、個別タスクの実績を蓄える場所ではない場合
 
 ## ロール一覧
 
@@ -243,37 +242,13 @@ docs/tasks/<task_name>/
 - 出力する Markdown ドキュメントは markdownlint の警告が出ないように作成する
 - テンプレートの書式に従う
 
-## ロール定義の編集と他環境への展開
+## ロール定義を修正したくなった場合
 
-ロール定義のソースは本リポジトリの `agents/<name>.md`。`~/.claude/agents/<name>.md` には同じ内容のコピーを置く運用とする。
+ロール定義（subagent のシステムプロンプト）の実体はワークフローツールキット側のリポジトリで管理されている。
+`~/.claude/agents/<name>.md` はそのコピーなので、**直接編集してはいけない**（ソースとずれて運用が崩れる）。
 
-**編集の手順**:
-
-1. 本リポジトリの `agents/<name>.md` を編集する（ソースを直す）
-2. `~/.claude/agents/` に反映する:
-
-   ```bash
-   ./scripts/sync-agents.sh
-   ```
-
-   このスクリプトは `agents/*.md` を `~/.claude/agents/` にコピーする。差分のあるファイルだけ表示するので、何が更新されたか見える。
-3. リポジトリの変更を git にコミットする
-
-> **注意**: `~/.claude/agents/<name>.md` を直接編集してはいけない（ソースとずれて運用が崩れる）。修正は必ずリポジトリ側 → `sync-agents.sh` の順に行う。
-
-**他のマシン／環境への初期展開**もリポジトリを clone した上で同じスクリプトを実行するだけ:
-
-```bash
-git clone <this-repo> && cd <this-repo>
-./scripts/sync-agents.sh
-```
-
-`CLAUDE_AGENTS_DIR` 環境変数で配置先を上書きできる（例: project-level `.claude/agents/` に置きたい場合）。
-
-```bash
-CLAUDE_AGENTS_DIR=./.claude/agents ./scripts/sync-agents.sh
-```
+修正が必要になったら、ツールキットリポジトリ側の `agents/<name>.md` を直し、同期スクリプトで `~/.claude/agents/` に反映する。具体的な手順はツールキットリポジトリの README を参照。
 
 ## プロジェクト固有の振る舞いを上書きしたい場合
 
-特定プロジェクトでだけロール挙動を変えたい場合は、そのプロジェクトの `.claude/agents/<name>.md` に上書き版を置く（シンボリックリンクではなく実体ファイル）。Claude Code は project-level の subagent を user-level よりも優先して読み込むため、user-level（このリポジトリ由来）の定義が無効化される。
+このプロジェクトでだけロール挙動を変えたい場合は、プロジェクトルートの `.claude/agents/<name>.md` に上書き版を置く（シンボリックリンクではなく実体ファイル）。Claude Code は project-level の subagent を user-level よりも優先して読み込むため、`~/.claude/agents/` 側の定義が無効化される。

@@ -13,7 +13,28 @@ Claude Code の subagent 機能を使ったエージェントベース開発の�
 ```
 
 `agents/*.md` が `~/.claude/agents/` にコピーされ、Claude Code から user-level subagent として利用可能になる。
-ロール定義を編集したら、再度このスクリプトを実行して同期する（直接 `~/.claude/agents/` を編集してはいけない）。
+
+`CLAUDE_AGENTS_DIR` 環境変数で配置先を上書きできる（例: project-level `.claude/agents/` に置きたい場合）。
+
+```bash
+CLAUDE_AGENTS_DIR=./.claude/agents ./scripts/sync-agents.sh
+```
+
+## ロール定義を編集する
+
+ロール定義の**ソース・オブ・トゥルース**は本リポジトリの `agents/<name>.md`。`~/.claude/agents/<name>.md` はそのコピーとして運用する。
+
+1. 本リポジトリの `agents/<name>.md` を編集する（ソースを直す）
+2. `~/.claude/agents/` に反映する:
+
+   ```bash
+   ./scripts/sync-agents.sh
+   ```
+
+   差分のあるファイルだけ表示するので、何が更新されたか見える。
+3. リポジトリの変更を git にコミットする
+
+> **注意**: `~/.claude/agents/<name>.md` を直接編集してはいけない（ソースとずれて運用が崩れる）。修正は必ずリポジトリ側 → `sync-agents.sh` の順に行う。
 
 ## 他のプロジェクトへ展開する
 
@@ -65,16 +86,28 @@ Claude Code の subagent 機能を使ったエージェントベース開発の�
 
 ```text
 .
-├── CLAUDE.md          # プロジェクト運用ガイド（詳細はここ）
-├── agents/            # subagent 定義のソース
+├── README.md                  # 本ドキュメント（ツールキットのメンテ手順）
+├── CLAUDE.md                  # プロジェクト運用ガイド（展開先にコピーされる配布物）
+├── agents/                    # subagent 定義のソース
+│   ├── requirements-analyst.md
+│   ├── investigator.md
+│   ├── planner.md
+│   ├── implementer.md
+│   └── reviewer.md
 ├── docs/
-│   ├── templates/     # ドキュメントテンプレート
-│   ├── SESSION_LOG.md # （gitignore）プロジェクト通史
-│   ├── decisions_log.md # （gitignore）判断記録
-│   └── tasks/         # （gitignore）タスクごとの成果物
+│   ├── templates/             # ドキュメントテンプレート
+│   ├── SESSION_LOG.md         # （gitignore）プロジェクト通史
+│   ├── decisions_log.md       # （gitignore）判断記録
+│   └── tasks/                 # （gitignore）タスクごとの成果物
 └── scripts/
-    └── sync-agents.sh # ~/.claude/agents/ 同期スクリプト
+    ├── sync-agents.sh         # agents/ → ~/.claude/agents/ 同期
+    └── bootstrap-project.sh   # CLAUDE.md と docs/templates/ を他プロジェクトへ展開
 ```
+
+`agents/` と `docs/templates/` はワークフローを構成する**ツールキット**として git 管理する。
+`docs/SESSION_LOG.md` / `docs/decisions_log.md` / `docs/tasks/` は本リポジトリでは gitignore している（このリポジトリ自身はワークフロー定義の置き場であり、個別タスクの実績を蓄える場所ではないため）。展開先プロジェクトでは通常これらを git 管理する。
+
+`CLAUDE.md` は `bootstrap-project.sh` でそのまま展開先にコピーされる配布物なので、**ツールキットリポジトリ固有の手順（`agents/` の編集、`scripts/` の実行など）を書かない**。それらは本 README に置く。
 
 ## 詳細ドキュメント
 
