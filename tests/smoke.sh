@@ -134,7 +134,9 @@ run_static() {
   # --- (2) frontmatter / 内容 / markdown 構造 ---------------------------
   local py="$TMPROOT/static_checks.py" counts="$TMPROOT/static_counts"
   write_static_py "$py"
-  SMOKE_COUNTS_FILE="$counts" python3 "$py" "$PLUGIN_DIR" "$CONVENTIONS_TOKEN" \
+  SMOKE_COUNTS_FILE="$counts" \
+  SMOKE_MARKETPLACE="$REPO_ROOT/.claude-plugin/marketplace.json" \
+  python3 "$py" "$PLUGIN_DIR" "$CONVENTIONS_TOKEN" \
     "$([ "$VERBOSE" = 1 ] && echo --verbose)"
   if [ -f "$counts" ]; then
     # shellcheck disable=SC1090
@@ -186,6 +188,8 @@ except Exception:
 
 # ---- 仕様（design.md 由来。ここを直せば検査内容が変わる） -------------------
 PLUGIN_NAME = "agentic-dev"
+MARKETPLACE_NAME = "tok41-tools"
+MARKETPLACE_SOURCE = "./plugins/agentic-dev"   # marketplace root からの相対パス（V5）
 AGENT_LINE_LIMITS = {            # 受け入れ基準: 現行行数 - 共通4節
     "reviewer.md": 95,
     "requirements-analyst.md": 75,
@@ -340,17 +344,55 @@ expected_skills = sorted(list(ROLE_SKILLS) + UTILITY_SKILLS + PRELOAD_SKILLS)
 check(sorted(skill_names) == expected_skills, "skills/ に9本が揃っている",
       "expected %s, got %s" % (expected_skills, sorted(skill_names)))
 mf = os.path.join(plugin, ".claude-plugin", "plugin.json")
+MANIFEST = {}
 if os.path.isfile(mf):
     try:
-        man = json.loads(read(mf))
-        check(man.get("name") == PLUGIN_NAME, "plugin.json の name が %s" % PLUGIN_NAME,
-              "got %r" % man.get("name"))
-        check(bool(man.get("version")), "plugin.json に version がある（省略すると commit SHA が版になる）")
-        check(bool(man.get("description")), "plugin.json に description がある")
+        MANIFEST = json.loads(read(mf))
+        check(MANIFEST.get("name") == PLUGIN_NAME, "plugin.json の name が %s" % PLUGIN_NAME,
+              "got %r" % MANIFEST.get("name"))
+        check(bool(MANIFEST.get("version")), "plugin.json に version がある（省略すると commit SHA が版になる）")
+        check(bool(MANIFEST.get("description")), "plugin.json に description がある")
     except Exception as e:
         rec("FAIL", "plugin.json が JSON としてパースできる", str(e))
 else:
     rec("FAIL", "plugin.json が存在する", mf)
+
+# ---- 1b. marketplace.json（配布カタログ） ----------------------------------
+# marketplace root は plugin root ではなくリポジトリルート。パスは bash から渡す
+# （--plugin で別ディレクトリを検査するときに誤検出しないため）。
+group("marketplace.json（配布カタログ）")
+mkt_path = os.environ.get("SMOKE_MARKETPLACE", "")
+if not mkt_path or not os.path.isfile(mkt_path):
+    rec("SKIP", "marketplace.json の検査",
+        "%s が無い（検査対象が配布リポジトリ外の可能性）" % (mkt_path or "SMOKE_MARKETPLACE 未設定"))
+else:
+    try:
+        mkt = json.loads(read(mkt_path))
+    except Exception as e:
+        mkt = None
+        rec("FAIL", "marketplace.json が JSON としてパースできる", str(e))
+    if mkt is not None:
+        check(mkt.get("name") == MARKETPLACE_NAME,
+              "name が %s" % MARKETPLACE_NAME, "got %r" % mkt.get("name"))
+        owner = mkt.get("owner") or {}
+        check(bool(owner.get("name")), "owner.name がある", "got %r" % owner)
+        entries = [e for e in (mkt.get("plugins") or []) if e.get("name") == PLUGIN_NAME]
+        check(len(entries) == 1, "plugins[] に %s のエントリが1件ある" % PLUGIN_NAME,
+              "got %d 件" % len(entries))
+        if entries:
+            ent = entries[0]
+            src = ent.get("source")
+            check(src == MARKETPLACE_SOURCE, "source が %s" % MARKETPLACE_SOURCE, "got %r" % src)
+            resolved = os.path.normpath(os.path.join(
+                os.path.dirname(os.path.dirname(mkt_path)), str(src)))
+            check(os.path.isfile(os.path.join(resolved, ".claude-plugin", "plugin.json")),
+                  "source が plugin.json を持つディレクトリに解決される（V5）",
+                  "resolved=%s" % resolved)
+            check(bool(ent.get("description")), "エントリに description がある")
+            # version は2ファイルに重複するのでドリフトを検査する
+            check(ent.get("version") and ent.get("version") == MANIFEST.get("version"),
+                  "version が plugin.json と一致する",
+                  "marketplace=%r plugin=%r" % (ent.get("version"), MANIFEST.get("version")))
 
 # ---- 2. frontmatter が strict YAML でパースできるか（V10） ------------------
 group("frontmatter が strict YAML としてパースできる（V10 / validate の完了条件）")
@@ -951,8 +993,8 @@ run_dynamic() {
   dgroup "本スクリプトでは検査しない依存項目（理由付き）"
   dres SKIP "--plugin-dir がインストール済み同名 plugin を上書きするか" \
     "検証に ~/.claude への install / uninstall を伴うため本スクリプトには組み込まない（手動で確認する）"
-  dres SKIP "marketplace の相対 source 解決（V5）" \
-    ".claude-plugin/marketplace.json は Step 8 の成果物。作成後に検査項目を追加する"
+  dres SKIP "marketplace 登録と install の実挙動（V5）" \
+    "marketplace add / install は ~/.claude を変更するため本スクリプトでは行わない。静的検査で marketplace.json の source の解決先と version 一致を確認している"
   dres SKIP "plugin レベル hook が subagent に発火するか（V4）" \
     "hooks/ は本タスクでは作らない（C 群 = toolkit-hardening）"
   dres SKIP "effort / color の実効" \

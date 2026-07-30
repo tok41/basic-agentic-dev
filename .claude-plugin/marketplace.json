@@ -1,0 +1,15 @@
+{
+  "name": "tok41-tools",
+  "owner": {
+    "name": "tok41",
+    "email": "hippy.hikky@gmail.com"
+  },
+  "plugins": [
+    {
+      "name": "agentic-dev",
+      "source": "./plugins/agentic-dev",
+      "description": "Role-based agentic development workflow: user-invoked skills launch RequirementsAnalyst / Investigator / Planner / Implementer / Reviewer subagents that share one set of workflow conventions and bundled document templates.",
+      "version": "0.1.0"
+    }
+  ]
+}
