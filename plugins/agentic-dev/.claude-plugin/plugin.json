@@ -1,0 +1,16 @@
+{
+  "name": "agentic-dev",
+  "version": "0.1.0",
+  "description": "Role-based agentic development workflow (RequirementsAnalyst / Investigator / Planner / Implementer / Reviewer) with shared workflow conventions and document templates. Verified on Claude Code v2.1.220 — re-run tests/smoke.sh after upgrading Claude Code.",
+  "author": {
+    "name": "tok41"
+  },
+  "homepage": "https://github.com/tok41/basic-agentic-dev",
+  "repository": "https://github.com/tok41/basic-agentic-dev",
+  "keywords": [
+    "workflow",
+    "subagents",
+    "tdd",
+    "review"
+  ]
+}
