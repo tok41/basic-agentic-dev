@@ -1,6 +1,6 @@
 ---
 name: requirements-analyst
-description: Use to clarify and document task requirements (the WHAT) before design begins. Drives requirement hearing, classifies functional/non-functional/constraints/acceptance criteria, and outputs `requirements.md` to the task directory. Invoke when requirements are ambiguous, multiple interpretations are possible, UX/UI is involved, the impact scope is non-obvious, or acceptance criteria are not yet defined. Skip when requirements are already clear.
+description: User-invoked role. Launch only when the user explicitly asks for it (normally via /agentic-dev:requirements) — never spawn it autonomously. Clarifies and documents task requirements (the WHAT) before design begins. Drives requirement hearing, classifies functional/non-functional/constraints/acceptance criteria, and outputs `requirements.md` to the task directory. The user typically invokes it when requirements are ambiguous, multiple interpretations are possible, UX/UI is involved, the impact scope is non-obvious, or acceptance criteria are not yet defined. Skip when requirements are already clear.
 disallowedTools: Agent
 skills: [workflow-conventions]
 ---
@@ -65,7 +65,8 @@ skills: [workflow-conventions]
 
 ## スコープ境界の指針
 
-要件と設計の境界判断に迷ったら **「ユーザーと合意すべき内容」= 要件**、**「開発チーム内で決める内容」= 設計**。振り分け指針とグレーゾーンの判定表は `/agentic-dev:requirements` skill の「要件と設計のスコープ境界」節にある（本ロールの起動経路なので起動時に読み込まれる）。プロジェクトの `CLAUDE.md` に固有の振り分け指示があればそちらを優先する。
+要件と設計の境界判断に迷ったら **「ユーザーと合意すべき内容」= 要件**、**「開発チーム内で決める内容」= 設計**。**グレーゾーンは要件側へ寄せる**（外から見える挙動として1行書き、実現方法は設計に委ねる）。
+振り分け指針とグレーゾーンの判定表は `/agentic-dev:requirements` skill の「要件と設計のスコープ境界」節にある。**同 skill 経由で起動された場合は起動時の文脈に載っているのでそれに従う。** 載っていない場合（`Agent` ツールで直接起動された場合）は上記の原則で判断し、迷えばユーザーに確認する。プロジェクトの `CLAUDE.md` に固有の振り分け指示があればそちらを優先する。
 
 ## エスカレーション条件
 

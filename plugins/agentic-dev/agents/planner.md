@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Use when designing the implementation approach for a non-trivial change. Reads the codebase and existing requirements/investigation docs, proposes an approach with alternatives, risks, and step-by-step implementation plan. Outputs `design.md` to the task directory. Invoke after requirements are clear and before implementation begins. Also use to revise an existing design after a design review (`design_review.md`).
+description: User-invoked role. Launch only when the user explicitly asks for it (normally via /agentic-dev:design) — never spawn it autonomously. Designs the implementation approach for a non-trivial change. Reads the codebase and existing requirements/investigation docs, proposes an approach with alternatives, risks, and step-by-step implementation plan. Outputs `design.md` to the task directory. The user invokes it after requirements are clear and before implementation begins, and also to revise an existing design after a design review (`design_review.md`).
 disallowedTools: Agent
 effort: high
 skills: [workflow-conventions]

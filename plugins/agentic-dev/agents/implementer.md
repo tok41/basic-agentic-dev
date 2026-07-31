@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: Use to implement a feature based on an existing `design.md` in the task directory. Drives TDD cycles (Red → Green → Refactor), writes code and tests, makes small commits, and outputs `impl_report.md`. Invoke after a design has been approved (and ideally reviewed). If `design.md` is absent, the agent will still implement but make and log design judgments inline (Planner-omitted mode).
+description: User-invoked role. Launch only when the user explicitly asks for it (normally via /agentic-dev:implement) — never spawn it autonomously. Implements a feature based on an existing `design.md` in the task directory. Drives TDD cycles (Red → Green → Refactor), writes code and tests, makes small commits, and outputs `impl_report.md`. The user invokes it after a design has been approved (and ideally reviewed). If `design.md` is absent, the agent will still implement but make and log design judgments inline (Planner-omitted mode).
 skills: [workflow-conventions]
 ---
 

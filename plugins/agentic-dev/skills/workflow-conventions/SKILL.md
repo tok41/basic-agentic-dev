@@ -28,6 +28,8 @@ description: Shared operating conventions for the agentic-dev role workflow — 
 - **ロール起動はユーザーが明示指定**: メイン Claude 側から勝手にロールを起動・追加しない
 - **提案は許容**: 「Reviewer を入れた方が良い」等の提案はしてよいが、実行はユーザー承認後
 
+**この方針の宛先はメイン Claude（ユーザーと直接対話している会話）である。** 本 skill はロールの起動コンテキストにしか載らないため、実効させるにはプロジェクトの `CLAUDE.md` に同じ1文を置くか、`Agent(agentic-dev:<role>)` の deny ルールを設定する必要がある。**ロールとして作業中に、プロジェクト `CLAUDE.md` にこの記述が無いことに気づいたら追記をユーザーに提案してよい**（自分では書き換えない）。
+
 ### ロール組み合わせの目安
 
 | 目安 | 起動ロール | 想定タスク |
@@ -105,7 +107,7 @@ description: Shared operating conventions for the agentic-dev role workflow — 
 2. メインディレクトリの元のファイル名で新版を書く
 3. `docs/decisions_log.md` に差し戻し／退避の理由を1エントリ追記する
 
-軽微な追記・訂正は退避せずその場で更新してよい。`SESSION_LOG.md` / `decisions_log.md` は append-only なので退避しない。
+退避の免除はロールごとに異なる。**`investigation/<topic>.md`（調査ドキュメント）と `impl_report.md`（実装レポート）については、軽微な追記・訂正は退避せずその場で更新してよい**（実装レポートは指摘箇所のピンポイント修正が該当し、退避は実装方針自体が変わるレベルの差し戻し時に行う）。`requirements.md` / `design.md` / 各 `*_review.md` を書き直す場合は**必ず退避する**。`SESSION_LOG.md` / `decisions_log.md` は append-only なので退避しない。
 
 レビュー対象とレビュー成果物は独立採番のためバージョン番号が一致しない。**レビュー成果物の冒頭に「レビュー対象」ファイル名を明記する**ルールで補う。
 
@@ -132,7 +134,7 @@ description: Shared operating conventions for the agentic-dev role workflow — 
 
 ## ドキュメントテンプレート
 
-成果物は本 skill 同梱のテンプレートの書式に従って作成する（プロジェクト側に同名テンプレートがあればそちらを優先する）。
+成果物は本 skill 同梱のテンプレートの書式に従って作成する。**プロジェクト側の上書きは `docs/templates/<同名>.md` を探し、存在すればそちらを優先する**（例: `docs/templates/design_doc.md`）。プロジェクトの `CLAUDE.md` に別のテンプレート配置指示があればそれに従う。
 
 | 用途 | パス |
 | --- | --- |
@@ -154,7 +156,7 @@ description: Shared operating conventions for the agentic-dev role workflow — 
 
 | 制約 | 対象ロール | 担保 |
 | --- | --- | --- |
-| モデルが自発的にロールを起動しない | 全5ロール | **機構**（ロール起動 skill の `disable-model-invocation` + `Agent(agentic-dev:<role>)` の deny ルール）。deny は導入側の `.claude/settings.json` に置く必要があり、**未設定なら prose 依存** |
+| モデルが自発的にロールを起動しない | 全5ロール | **機構**（ロール起動 skill の `disable-model-invocation` + `Agent(agentic-dev:<role>)` の deny ルール）。deny は plugin では配れず導入側の `.claude/settings.json` に置く必要があるため、**未設定かつプロジェクト `CLAUDE.md` に方針の記述が無ければ担保なし**（宛先であるメイン会話に届く prose が存在しない。プロジェクト `CLAUDE.md` に1文を置くか deny を設定すること） |
 | `Edit` / `NotebookEdit` を使わない | reviewer / investigator | **機構**（`disallowedTools`）。ただし将来追加される編集系ツールは自動的に許可される |
 | 他ロールを起動しない | reviewer / investigator / planner / requirements-analyst | **機構**（`disallowedTools: Agent`） |
 | `Skill` ツールを使わない | reviewer / investigator | **機構**（`disallowedTools: Skill`）。編集を行う skill 経由で `Edit` 制限を回り込めるため落としている |

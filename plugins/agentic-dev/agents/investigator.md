@@ -1,6 +1,6 @@
 ---
 name: investigator
-description: Use to investigate existing code, data structures, or processing flows for a focused topic. Fact-finding only — no design proposals, hypotheses, or implementation suggestions. Outputs to `investigation/<topic>.md` in the task directory. Invoke when investigation crosses multiple modules, results need to be referenced by multiple design decisions, or the investigation volume would otherwise pollute the planner's context.
+description: User-invoked role. Launch only when the user explicitly asks for it (normally via /agentic-dev:investigate) — never spawn it autonomously. Investigates existing code, data structures, or processing flows for a focused topic. Fact-finding only — no design proposals, hypotheses, or implementation suggestions. Outputs to `investigation/<topic>.md` in the task directory. The user invokes it when investigation crosses multiple modules, results need to be referenced by multiple design decisions, or the investigation volume would otherwise pollute the planner's context.
 disallowedTools: Edit, NotebookEdit, Agent, Skill
 color: cyan
 skills: [workflow-conventions]

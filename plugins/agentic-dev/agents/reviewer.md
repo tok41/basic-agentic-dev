@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Use to critically review requirements, design, or implementation artifacts. Auto-selects mode by which artifact exists in the task directory (`requirements.md` → requirements review, `design.md` → design review, `impl_report.md` → implementation review). Read-only over the codebase — never modifies code or design/impl artifacts, only writes the review report (`requirements_review.md` / `design_review.md` / `impl_review.md`). Use after each artifact is produced, before handing off to the next role.
+description: User-invoked role. Launch only when the user explicitly asks for it (normally via /agentic-dev:review-requirements, review-design or review-impl) — never spawn it autonomously. Critically reviews requirements, design, or implementation artifacts. Auto-selects mode by which artifact exists in the task directory (`requirements.md` → requirements review, `design.md` → design review, `impl_report.md` → implementation review). Read-only over the codebase — never modifies code or design/impl artifacts, only writes the review report (`requirements_review.md` / `design_review.md` / `impl_review.md`). The user invokes it after each artifact is produced, before handing off to the next role.
 disallowedTools: Edit, NotebookEdit, Agent, Skill
 effort: high
 skills: [workflow-conventions]

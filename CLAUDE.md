@@ -30,4 +30,8 @@ claude --plugin-dir ./plugins/agentic-dev
 ## このリポジトリでロールを使うとき
 
 `/agentic-dev:task-start <task_name>` から始める（plugin 未インストールなら上記 `--plugin-dir` で起動する）。
-**ロールの起動はユーザーが明示指定する。** メイン Claude 側から勝手にロール（subagent）を起動・追加しない。提案はしてよいが実行はユーザー承認後。
+
+- **ロールの起動はユーザーが明示指定する。** メイン Claude 側から勝手にロール（subagent）を起動・追加しない。提案はしてよいが実行はユーザー承認後
+- ロール（subagent）の会話ログはコンテキストに取り込まず、成果物ドキュメント（`requirements.md` / `design.md` / `impl_report.md` / `*_review.md` 等）のみを参照する
+
+**この2行は本ファイル（`CLAUDE.md`）に置くこと。** 宛先はメイン Claude であり、plugin 側（ロール定義・`workflow-conventions` skill）はロールの起動コンテキストにしか載らないため、ここから消すと届く先が無くなる。利用者向けの同じ案内は README の「導入したら、プロジェクトの `CLAUDE.md` に2行だけ置く」にある。

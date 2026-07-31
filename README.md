@@ -57,9 +57,28 @@ Claude Code のロール分担開発ワークフローを **plugin `agentic-dev`
 
 User スコープで入れた場合、**新しいプロジェクトを始めるときの作業はゼロ**。新しいマシンをセットアップするときだけ上記3コマンドを実行する。
 
+### 導入したら、プロジェクトの `CLAUDE.md` に2行だけ置く（必須）
+
+plugin を入れただけでは、**メイン Claude（ユーザーと直接対話している会話）にこのワークフローの運用方針が届かない。** ロール定義と `workflow-conventions` skill はロール（subagent）の起動コンテキストにしか載らないためである。抑止したい当事者はメイン Claude 側なので、**その方針はプロジェクトの `CLAUDE.md` に置く**（`CLAUDE.md` 階層はメイン会話のコンテキストに常時ロードされ、かつ subagent にも届く唯一の配置先である）。
+
+各プロジェクトの `CLAUDE.md` に以下をコピペする。
+
+```text
+## ロール分担開発ワークフロー（plugin `agentic-dev`）
+
+- **ロールの起動はユーザーが明示指定する。** メイン Claude 側から勝手にロール（subagent）を
+  起動・追加しない。提案はしてよいが、実行はユーザー承認後
+- ロール（subagent）の会話ログはコンテキストに取り込まず、成果物ドキュメント
+  （`requirements.md` / `design.md` / `impl_report.md` / `*_review.md` 等）のみを参照する
+```
+
+運用規約の本体（ロール一覧・組み合わせの目安・記録ルール・バージョニング）は plugin 側にあるので、**これ以外をプロジェクト `CLAUDE.md` に書き写す必要はない。**
+
+> **この2行を省略しないこと。** ロール起動 skill の `disable-model-invocation: true` が閉じるのは skill 経路だけで、メイン Claude が `Agent` ツールで直接ロールを spawn する経路は開いている。後述の deny ルールを設定すればその経路も閉じられるが、deny は plugin では配れない任意設定である。**deny 未設定で、かつこの2行も無いプロジェクトでは、ロール起動をユーザーに委ねる担保が機構も prose も存在しない。**
+
 ### ロール一覧と呼び出し名
 
-plugin skill は plugin 名で namespace される（`/agentic-dev:design`）。他の skill と衝突しなければ素の `/design` でも呼べる。**subagent 側は namespace 付き名前でのみ参照可能。**
+plugin skill は plugin 名で namespace される（`/agentic-dev:design`）。**subagent 側は namespace 付き名前でのみ参照可能。** 他の skill と衝突しなければ素の `/design` でも呼べる（公式の仕様だが本リポジトリでは未実測なので、名前が衝突していないか各自の環境で確かめること）。
 
 | ロール | 起動 skill | 役割 | 主な成果物 |
 | --- | --- | --- | --- |
@@ -67,11 +86,15 @@ plugin skill は plugin 名で namespace される（`/agentic-dev:design`）。
 | Investigator | `/agentic-dev:investigate <task_name> <topic> [focus]` | 既存コードの事実調査 | `investigation/<topic>.md` |
 | Planner | `/agentic-dev:design <task_name> [focus]` | 設計・実装方針の立案（HOW） | `design.md` |
 | Implementer | `/agentic-dev:implement <task_name> [step]` | TDD による実装 | `impl_report.md` |
-| Reviewer | `/agentic-dev:review-requirements` / `review-design` / `review-impl` | 要件・設計・実装のレビュー | `*_review.md` |
+| Reviewer（要件） | `/agentic-dev:review-requirements <task_name> [focus] [output]` | 要件レビュー | `requirements_review.md` |
+| Reviewer（設計） | `/agentic-dev:review-design <task_name> [focus] [output]` | 設計レビュー | `design_review.md` |
+| Reviewer（実装） | `/agentic-dev:review-impl <task_name> [diff_range] [focus] [output]` | 実装レビュー | `impl_review.md` |
 
 準備用に `/agentic-dev:task-start <task_name>` がある（タスクディレクトリの作成と `SESSION_LOG.md` への開始エントリ追記。ロールは起動しない）。
 
 **引数は空白区切りで、複数語をひとつの引数として渡すには引用符で囲む**（`/agentic-dev:design my-task "認証まわりに絞る"`）。宣言数を超えた語は黙って捨てられる。
+
+> **引数は位置指定なので、途中を飛ばせない。** 出力ファイル名だけを変えたい場合も手前の引数を空文字で埋める必要がある（`/agentic-dev:review-design my-task "" design_review_security.md`）。埋めずに `/agentic-dev:review-design my-task design_review_security.md` と叩くと**ファイル名が `focus` に入り、出力は既定名になる**（＝他の Reviewer の成果物を上書きしうる）。レビュー3本の skill 側には「`focus` がファイル名らしい1語だけなら指定ミスを疑って確認する」というガードを入れてあるが、**引数順どおりに渡すのが正しい使い方**である。
 
 ### 基本的な開発フロー
 
@@ -165,8 +188,10 @@ deny は skill の `context: fork` 経路を壊さないので、ユーザーが
 
    戻すときは `mv ~/.claude/agents.bak-YYYYMMDD ~/.claude/agents`。
 
-3. プロジェクトの `CLAUDE.md` からワークフロー運用節（ロール一覧・ロール選択制・タスクディレクトリ構成・記録ルール・バージョニング）を削除する。これらは `workflow-conventions` skill 側に移った。**プロジェクト固有のルール（TDD 規約、コーディング規約、レビューの diff スコープなど）だけを残す**
-4. プロジェクトの `docs/` 配下に複製されていたテンプレート集（`templates/` ディレクトリ）を削除する。テンプレートは plugin 同梱に切り替わり、`${CLAUDE_SKILL_DIR}/templates/` から参照される。**プロジェクト独自の書式を使いたい場合は残してよい**（各ロールはプロジェクト側に同名テンプレートがあればそちらを優先する）
+3. プロジェクトの `CLAUDE.md` からワークフロー運用節（ロール一覧・ロール組み合わせの目安・タスクディレクトリ構成・記録ルール・バージョニング・テンプレート一覧）を削除する。これらは `workflow-conventions` skill 側に移った。**プロジェクト固有のルール（TDD 規約、コーディング規約、レビューの diff スコープなど）だけを残す**
+
+   **ただし「ロール起動はユーザーが明示指定する」「ロールの会話ログを取り込まない」の2行は削除せず残す**（無ければ上記「[導入したら、プロジェクトの `CLAUDE.md` に2行だけ置く](#導入したらプロジェクトの-claudemd-に2行だけ置く必須)」のブロックを貼って追記する）。この2行の宛先は**メイン Claude** であり、plugin 側（ロール定義・`workflow-conventions`）はロールの起動コンテキストにしか載らないため、`CLAUDE.md` から消すと届く先が無くなる
+4. プロジェクトの `docs/` 配下に複製されていたテンプレート集（`docs/templates/` ディレクトリ）を削除する。テンプレートは plugin 同梱に切り替わり、`${CLAUDE_SKILL_DIR}/templates/` から参照される。**プロジェクト独自の書式を使いたい場合は残してよい。** 各ロールは `docs/templates/<同名>.md`（例: `docs/templates/design_doc.md`）を探し、存在すれば plugin 同梱版よりそちらを優先する（上書きに使えるのはこのパスだけである）
 5. `docs/tasks/` / `docs/SESSION_LOG.md` / `docs/decisions_log.md` の既存成果物は**そのまま維持する**。運用ルールの意味は変わっていないため形式互換
 
 ### プロジェクト固有の振る舞いを上書きしたい場合
@@ -188,7 +213,7 @@ deny は skill の `context: fork` 経路を壊さないので、ユーザーが
 
 | 制約 | 対象ロール | 担保 |
 | --- | --- | --- |
-| モデルが自発的にロールを起動しない | 全5ロール | **機構**（skill の `disable-model-invocation` + `Agent(agentic-dev:<role>)` の deny）。**deny は導入側の設定なので、未設定なら prose 依存** |
+| モデルが自発的にロールを起動しない | 全5ロール | **機構**（skill の `disable-model-invocation` + `Agent(agentic-dev:<role>)` の deny）。deny は plugin では配れず導入側の設定なので、**未設定かつプロジェクト `CLAUDE.md` に方針の記述が無ければ担保なし**（メイン会話に届く prose が存在しない）。プロジェクト `CLAUDE.md` に上記2行を置くか deny を設定すること |
 | `Edit` / `NotebookEdit` を使わない | reviewer / investigator | **機構**（`disallowedTools`）。ただし将来追加される編集系ツールは自動的に許可される |
 | 他ロールを起動しない | reviewer / investigator / planner / requirements-analyst | **機構**（`disallowedTools: Agent`） |
 | `Skill` ツールを使わない | reviewer / investigator | **機構**（`disallowedTools: Skill`。編集を行う skill 経由で `Edit` 制限を回り込めるため） |
@@ -215,7 +240,7 @@ claude --plugin-dir ./plugins/agentic-dev
 - `claude plugin validate ./plugins/agentic-dev` で構造を検証する
 - **`~/.claude/agents/` を書き換えてロールを試してはいけない**（`--plugin-dir` が正規経路であり、本番の定義を触らずに済む）
 
-> **未実測**: 「同名の plugin がインストール済みでも `--plugin-dir` のローカルコピーが優先される」は**公式ドキュメントの記述であって本リポジトリでは未検証**。検証には `~/.claude` への install / uninstall を伴うため `tests/smoke.sh` にも組み込んでいない（SKIP 行として理由を出力する）。開発版と本番版を併存させて試すときは、意図した側が使われているか（例: 一意トークンを埋めて確認）を都度確かめること。
+> **v2.1.220 で実測済み**: 「同名の plugin がインストール済みでも `--plugin-dir` のローカルコピーが優先される」ことを確認した（install 済み版には無いマーカーをローカルコピーにだけ入れ、`--plugin-dir` 指定で起動したロールがそのマーカーを返すことで判定）。したがって**本番運用しながら開発版を試せる**。ただし未文書挙動なので、**Claude Code 本体を更新したら同じ方法（一意トークンを埋めて確認）で再確認すること。** 再検証は `~/.claude` への install / uninstall を伴うため `tests/smoke.sh` には組み込んでいない（SKIP 行として理由を出力する）。
 
 ### テスト（`tests/smoke.sh`）
 

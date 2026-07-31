@@ -19,6 +19,8 @@ background: false
 - **レビュー観点（focus）**: `$focus`（空なら要件レビューモードの全観点）
 - **出力先**: `docs/tasks/$task_name/$output`（`$output` が空なら `requirements_review.md`）
 
+**引数は位置指定であり、`focus` を飛ばして `output` だけを渡すことはできない**（飛ばすには `""` で埋める）。したがって **`$focus` が `.md` で終わる、またはファイル名らしい1語だけの場合は `output` の指定ミスを疑い、書き出す前にユーザーに確認する**（既定名で書くと他の Reviewer の成果物を上書きしうる）。
+
 `$task_name` が空の場合はレビューを始めず、タスク名をユーザーに確認する。
 `requirements.md` が存在しない場合は、他の成果物で代替せず呼び出し元に確認する。
 
