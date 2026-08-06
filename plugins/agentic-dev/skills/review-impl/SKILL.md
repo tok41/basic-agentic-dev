@@ -1,6 +1,6 @@
 ---
 name: review-impl
-description: Launch the Reviewer role locked to implementation-review mode. Reviews the code diff against design.md and impl_report.md for design conformance, code and test quality, security, performance, and unintended side effects, then writes a review report. Takes an optional diff range. User-invoked only.
+description: Launch the Reviewer role locked to implementation-review mode. Reviews the code diff against design.md and impl_report.md for design conformance, code and test quality, security, performance, unintended side effects, and missing inline rationale where removing or moving something would break things, then writes a review report. Takes an optional diff range. User-invoked only.
 disable-model-invocation: true
 arguments: [task_name, diff_range, focus, output]
 argument-hint: "<task_name> [diff_range] [focus] [output_filename]"
@@ -46,7 +46,7 @@ background: false
 
 - **`$output` の指定があれば必ずそれに従う。** 観点別に複数の Reviewer が起動される運用があるため、指定を無視して既定名で書くと他の Reviewer の成果物を上書きする
 - レビュー成果物の冒頭に**レビュー対象**（`impl_report.md` の版、diff 範囲）と、`$focus` の指定があれば**その観点**を明記する
-- 既存のレビュー成果物を上書きして書き直す場合は、**新版を書く前に**旧版を `docs/tasks/$task_name/archive/` へ `_v<N>` 付きで退避する
+- 既存のレビュー成果物を上書きして書き直す場合は、**新版を書く前に**旧版を `docs/tasks/$task_name/archive/` へ `_v<N>` 付きで退避する（**退避の要否は共通規約「成果物のバージョニング」の判定に従う**）
 - 指摘には重要度（**Must / Should / Nice to have**）と理由・改善案を必ず添える
 - コードや `impl_report.md` を修正してはならない（Read-only ロール）。修正は Implementer の仕事である
 - 呼び出し元にはレビュー成果物のパス、Must 指摘の件数、主な指摘要約だけを返す（指摘の全文は返さない）

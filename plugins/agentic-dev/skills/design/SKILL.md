@@ -23,7 +23,7 @@ background: false
 ## 入力
 
 `requirements.md` / `investigation/*.md` があれば一次入力として使う。
-`design.md` の旧版と `design_review.md` があれば差し戻し改訂であり、**新版を書く前に**旧版を `docs/tasks/$task_name/archive/design_v<N>.md` へ退避し、レビュー指摘への対応状況を新版に明記する。
+`design.md` の旧版と `design_review.md` があれば差し戻し改訂であり、**新版を書く前に**旧版を `docs/tasks/$task_name/archive/design_v<N>.md` へ退避する（**退避の要否は共通規約「成果物のバージョニング」の判定に従う**）。旧版は `archive/` に無ければ git 履歴から取得し、レビュー指摘への対応状況を新版に明記する。
 
 調査が不足している場合、調査量が小さければ自分で調べる。大きい場合は `/agentic-dev:investigate <task_name> <topic> <focus>` の起動をユーザーに提案する（自分では他ロールを起動しない）。
 

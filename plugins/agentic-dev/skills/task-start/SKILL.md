@@ -1,6 +1,6 @@
 ---
 name: task-start
-description: Prepare a new agentic-dev task. Creates the task directory under docs/tasks/, bootstraps SESSION_LOG.md and decisions_log.md when missing, appends a session-start entry, and shows which role skill to invoke next. Does not launch any role. User-invoked only.
+description: Prepare a new agentic-dev task. Creates the task directory under docs/tasks/, bootstraps SESSION_LOG.md, decisions_log.md and HANDOVER.md from templates when missing (decision summaries under docs/summaries/ are not pre-created), appends a session-start entry, and shows which role skill to invoke next. Does not launch any role. User-invoked only.
 disable-model-invocation: true
 arguments: [task_name]
 argument-hint: "<task_name>"
@@ -17,7 +17,7 @@ argument-hint: "<task_name>"
 
 1. プロジェクトルート（`docs/` を置く場所）を確認する。プロジェクトの `CLAUDE.md` にタスクディレクトリの別の配置指示があればそれに従う
 2. `docs/tasks/$task_name/` を作成する。**既に存在する場合は作成せず**、中身を一覧してユーザーに報告し、続行するか確認する
-3. `docs/SESSION_LOG.md` が無ければ `${CLAUDE_PLUGIN_ROOT}/skills/workflow-conventions/templates/session_log.md` を雛形に新規作成する。`docs/decisions_log.md` が無ければ同じ `templates/decisions_log.md` を雛形に新規作成する
+3. `docs/SESSION_LOG.md` が無ければ `${CLAUDE_PLUGIN_ROOT}/skills/workflow-conventions/templates/session_log.md` を雛形に新規作成する。`docs/decisions_log.md` が無ければ同じ `templates/decisions_log.md` を雛形に新規作成する。`docs/HANDOVER.md`（申し送り。git 管理対象・ロールの起動時に必読）が無ければ同じ `templates/handover.md` を雛形に新規作成する。**`docs/summaries/$task_name.md`（決定サマリ）は事前作成しない** — 最初に追記するロールが雛形から作る（何も書かないタスクで空ファイルが残ると `grep` のノイズになる）
 4. `docs/SESSION_LOG.md` の**末尾に**開始エントリを1件追記する（append-only。既存エントリは書き換えない）
 
    ```text
@@ -28,7 +28,7 @@ argument-hint: "<task_name>"
    ```
 
    ロール名は、この時点ではまだロールを起動していないので `Main` とする（起動するロールが確定しているならそのロール名でもよい）。1エントリ1〜5行に収める
-5. `docs/decisions_log.md` の末尾エントリと、関連する過去の経緯があればユーザーに要点を伝える
+5. `docs/HANDOVER.md` の生きている申し送り項目、`docs/decisions_log.md` の末尾エントリと、関連する過去の経緯があればユーザーに要点を伝える
 
 ## 次に叩く skill の案内
 

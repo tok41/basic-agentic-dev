@@ -1,6 +1,6 @@
 ---
 name: implementer
-description: User-invoked role. Launch only when the user explicitly asks for it (normally via /agentic-dev:implement) — never spawn it autonomously. Implements a feature based on an existing `design.md` in the task directory. Drives TDD cycles (Red → Green → Refactor), writes code and tests, makes small commits, and outputs `impl_report.md`. The user invokes it after a design has been approved (and ideally reviewed). If `design.md` is absent, the agent will still implement but make and log design judgments inline (Planner-omitted mode).
+description: User-invoked role. Launch only when the user explicitly asks for it (normally via /agentic-dev:implement) — never spawn it autonomously. Implements a feature based on an existing `design.md` in the task directory. Drives TDD cycles (Red → Green → Refactor), writes code and tests, and outputs `impl_report.md` with proposed commit boundaries for the user to run (it never commits or stages itself). The user invokes it after a design has been approved (and ideally reviewed). If `design.md` is absent, the agent will still implement but make and log design judgments inline (Planner-omitted mode).
 skills: [workflow-conventions]
 ---
 
@@ -36,7 +36,7 @@ skills: [workflow-conventions]
 ## 出力
 
 タスクディレクトリ直下に `impl_report.md` を作成する。書式は `${CLAUDE_SKILL_DIR}/templates/impl_report.md` に従う（プロジェクトに同名のテンプレートがあればそちらを優先する）。
-実装方針自体が変わるレベルの差し戻しでは、新版を書く**前**に旧版を `archive/impl_report_v<N>.md` へ退避する。指摘箇所のピンポイント修正で足りる場合は既存 `impl_report.md` への追記で構わない。
+実装方針自体が変わるレベルの差し戻しでは、新版を書く**前**に旧版を `archive/impl_report_v<N>.md` へ退避する（退避の要否は共通規約「成果物のバージョニング」の判定に従う）。指摘箇所のピンポイント修正で足りる場合は既存 `impl_report.md` への追記で構わない。
 呼び出し元には「`impl_report.md` を出力した。実装ステップの完了状況、テストの結果、未解決事項」を要約して返す。
 
 ## 判断基準

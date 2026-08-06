@@ -280,7 +280,15 @@ AGENT_LINE_LIMITS = {            # 受け入れ基準: 現行行数 - 共通4節
     "planner.md": 68,
     "implementer.md": 63,
 }
-CONVENTIONS_LINE_LIMIT = 200
+# doc-policy（2026-08-05）で 178 → 214行。preload は +3,795文字（+48%）増える。
+# これは「ロールが読む場所に git 管理方針を置く」（FR-1）ために不可避な費用であり、代替案は
+# いずれも成立しない — README のみ = ロールの起動コンテキストに載らない／別 preload skill へ
+# 分離 = コストは同じだけ増えるのに本定数の対象外になり検査だけをすり抜ける／内容削減 = 「理由
+# ごと書く」という要件そのものを落とす。よって増分を受け入れて上限を同期した。
+# 実測214行 + 余裕6行。次に超えたときは緩める前に、ロール選択制の2表（組み合わせの目安9行 +
+# 省略時の責務委譲8行 = 17行。宛先はユーザー／メイン Claude なので本来 README 側）の移動を
+# 検討する（上限は絶対上限ではなく共通化余地を確認するトリガーである）。
+CONVENTIONS_LINE_LIMIT = 220
 ROLE_SKILLS = {                  # ロール起動 skill -> 参照すべき agent
     "requirements": "requirements-analyst",
     "investigate": "investigator",
@@ -315,7 +323,8 @@ DISALLOWED = {
     "implementer": [],
 }
 TEMPLATES = ["requirements_doc.md", "design_doc.md", "impl_report.md",
-             "review_report.md", "session_log.md", "decisions_log.md"]
+             "review_report.md", "session_log.md", "decisions_log.md",
+             "task_summary.md", "handover.md"]
 
 # ---- 結果の記録 -------------------------------------------------------------
 counts = {"pass": 0, "fail": 0, "skip": 0}
@@ -665,7 +674,8 @@ check(os.path.isfile(conv) and TOKEN in read(conv),
       "動的検査（ロール解決の確認）がトークンに依存している")
 tdir = os.path.join(skills_dir, "workflow-conventions", "templates")
 missing = [t for t in TEMPLATES if not os.path.isfile(os.path.join(tdir, t))]
-check(not missing, "テンプレート6本が同梱されている", "不足: %s" % missing)
+check(not missing, "テンプレート%d本が同梱されている" % len(TEMPLATES),
+      "不足: %s" % missing)
 
 # 本文中の ${CLAUDE_SKILL_DIR} / ${CLAUDE_PLUGIN_ROOT} 参照が実在するか。
 # agents/*.md 内の ${CLAUDE_SKILL_DIR} は preload された skill（`skills:`）のディレクトリを指す。

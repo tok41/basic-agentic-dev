@@ -22,8 +22,8 @@ background: false
 
 1. プロジェクトの `CLAUDE.md`（プロジェクト固有のルール・制約）
 2. `docs/tasks/$task_name/investigation/*.md`（あれば既知の技術的制約の一次情報）
-3. `docs/tasks/$task_name/requirements.md` の旧版と `requirements_review.md`（差し戻し改訂時の一次入力。旧版は新版を書く前に `archive/requirements_v<N>.md` へ退避する）
-4. `docs/decisions_log.md` と `docs/SESSION_LOG.md` の末尾エントリ（過去の判断・経緯）
+3. `docs/tasks/$task_name/requirements.md` の旧版と `requirements_review.md`（差し戻し改訂時の一次入力。旧版は新版を書く前に `archive/requirements_v<N>.md` へ退避する（**退避の要否は共通規約「成果物のバージョニング」の判定に従う**）。旧版は `archive/` または git 履歴から読む）
+4. `docs/HANDOVER.md`（生きている申し送り。起動時の必読対象）、`docs/decisions_log.md` と `docs/SESSION_LOG.md` の末尾エントリ（過去の判断・経緯）
 5. この skill の起動時にユーザーが会話で添えた説明
 
 曖昧な点を推測で埋めず、確認事項として残すか、その場でユーザーに問う。

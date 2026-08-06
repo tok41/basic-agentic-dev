@@ -23,7 +23,7 @@ background: false
 ## 手順
 
 1. `design.md` を読み、実装内容とステップ順を把握する。`design_review.md` があれば指摘事項を確認する
-2. `impl_report.md` の旧版と `impl_review.md` があれば差し戻し再実装であり、それらを一次入力とする。実装方針自体が変わるレベルの差し戻しでは、**新版を書く前に**旧版を `docs/tasks/$task_name/archive/impl_report_v<N>.md` へ退避する。指摘箇所のピンポイント修正で足りる場合は既存 `impl_report.md` への追記でよい
+2. `impl_report.md` の旧版と `impl_review.md` があれば差し戻し再実装であり、それらを一次入力とする。実装方針自体が変わるレベルの差し戻しでは、**新版を書く前に**旧版を `docs/tasks/$task_name/archive/impl_report_v<N>.md` へ退避する（**退避の要否は共通規約「成果物のバージョニング」の判定に従う**。旧版は `archive/` に無ければ git 履歴から読む）。指摘箇所のピンポイント修正で足りる場合は既存 `impl_report.md` への追記でよい
 3. プロジェクトの `CLAUDE.md` の TDD 規約・コーディング規約に従い、各ステップで Red → Green → Refactor を回す
 4. **git コミットは実行しない。** 設計のステップ単位で**コミット単位の提案**（区切り・メッセージ案・対象ファイル）を `impl_report.md` に書き、実行はユーザーに委ねる。メッセージ案にステップ番号を含めると `impl_review.md` の diff 範囲指定と対応が取れる
 5. `impl_report.md` に、実施したステップ・検証結果・設計からの変更点・未対応事項を記録する
