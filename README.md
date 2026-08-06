@@ -124,7 +124,41 @@ plugin skill は plugin 名で namespace される（`/agentic-dev:design`）。
 
 **ロール選択制**: タスクの規模・リスクに応じて起動ロールをユーザーが決める。軽微な変更なら Implementer のみ、大きな機能なら全ロール。目安・省略時の責務委譲・記録ルール・成果物のバージョニング規約は `workflow-conventions` skill（`plugins/agentic-dev/skills/workflow-conventions/SKILL.md`）に一元化されている。
 
-プロジェクト全体で `docs/SESSION_LOG.md`（セッション通史）と `docs/decisions_log.md`（判断記録）を共有し、セッションをまたいで作業を引き継ぐ。これらと `docs/tasks/` を git 管理するかはプロジェクトごとに決める（通常のプロダクト開発では git 管理を推奨。本リポジトリ自身は gitignore している）。
+プロジェクト全体で `docs/SESSION_LOG.md`（セッション通史）と `docs/decisions_log.md`（判断記録）を共有し、セッションをまたいで作業を引き継ぐ。
+
+### ドキュメントの git 管理方針
+
+記録は3層に分かれ、**層ごとに置き場と git 管理の要否が決まっている**（規約の本体は `workflow-conventions` skill にあり、ロール自身も読んでいる）。
+
+| 層 | 記録するもの | 置き場 | git 管理 |
+| --- | --- | --- | --- |
+| ① | 何を作った・直したか | コード + コミットメッセージ | 当然に対象 |
+| ②-a | 現在の仕様と、消す・動かすと壊れる理由 | 該当箇所（既存文書・コード）へインライン | 当然に対象 |
+| ②-b | 検討の経緯・却下した代替案・検証結果・失敗モード | `docs/summaries/<task_name>.md`（決定サマリ） | **対象に残す** |
+| ③ | 未解決事項・後続への前提条件 | `docs/HANDOVER.md`（申し送り） | **対象に残す** |
+
+プロセス層（`docs/SESSION_LOG.md` / `docs/decisions_log.md` / `docs/tasks/`）を git 管理するかは**プロジェクトごとに任意**である（通常のプロダクト開発では git 管理を推奨。本リポジトリ自身は gitignore している）。一方 **②-b と ③ は除外しないこと** — これらを落とすと「なぜそうしたか」がリポジトリのどこにも残らない。
+
+プロセス層だけを除外する場合の `.gitignore` は次の3行で足りる（`docs/HANDOVER.md` と `docs/summaries/` は `docs/` 直下・`docs/tasks/` の外なので、この設定では**除外されず追跡される**）。
+
+```gitignore
+docs/SESSION_LOG.md
+docs/decisions_log.md
+docs/tasks/
+```
+
+> **注意: `docs/tasks/` を除外した状態で `!docs/tasks/*/SUMMARY.md` は効かない。** git は**親ディレクトリが除外されたファイルを否定パターンで再包含できない**（ディレクトリの走査自体が打ち切られるため）。`docs/tasks/` の否定を機能させるには `docs/tasks/**` と `!docs/tasks/*/` を組み合わせる書き方が必要で、無言で失敗しやすい。**決定サマリを `docs/tasks/` の外（`docs/summaries/`）に置いているのはこのためである。**
+
+### タスク完了時にやること（キュレーション）
+
+**宛先はユーザーとメイン Claude である**（ロールは自分の担当の終了しか知らないため、タスク全体の整理を判定できない）。プロジェクトの `CLAUDE.md` に貼る2行を増やす必要はない。
+
+1. `docs/summaries/<task_name>.md` を全体を見て要約し、ロールが分散して書いた重複を削除する
+2. **機密情報（資格情報・個人情報・社内限定情報）が混入していないか確認する** — 両ファイルは git 管理対象＝共有・公開されうる。機構的なフィルタは無い
+3. `docs/HANDOVER.md` の解決済みエントリを整理する（解決の根拠が git 管理対象の記録から辿れることが削除条件）
+4. コミットする。**メッセージは git 管理対象外の文書だけで定義された ID に依存させず**、内容が一文で分かる形にする
+
+整理を飛ばしても決定サマリは append 型なので**記録は正しい**（密度が下がるだけである）。
 
 ### 更新
 
@@ -217,9 +251,9 @@ deny は skill の `context: fork` 経路を壊さないので、ユーザーが
 | `Edit` / `NotebookEdit` を使わない | reviewer / investigator | **機構**（`disallowedTools`）。ただし将来追加される編集系ツールは自動的に許可される |
 | 他ロールを起動しない | reviewer / investigator / planner / requirements-analyst | **機構**（`disallowedTools: Agent`） |
 | `Skill` ツールを使わない | reviewer / investigator | **機構**（`disallowedTools: Skill`。編集を行う skill 経由で `Edit` 制限を回り込めるため） |
-| reviewer が `design.md` 等を Write しない | reviewer | **prose のみ**（`Write` はレビュー成果物のため必要） |
-| `Bash` でコードを書き換えない | reviewer / investigator | **prose のみ**（`sed -i` / `cat >` / `tee` は素通りする） |
-| markdownlint 準拠 / 終了時の `decisions_log.md` 追記 | 全ロール | **prose のみ** |
+| reviewer が `design.md` 等を Write しない / `Bash` でコードを書き換えない | reviewer / investigator | **prose のみ**（`Write` はレビュー成果物のため必要。`sed -i` / `cat >` / `tee` も素通りする） |
+| markdownlint 準拠 / 終了時の `decisions_log.md` / 決定サマリ / `HANDOVER.md` 追記 | 全ロール（ただし決定サマリ・`HANDOVER.md` への追記は**成果物を書く4ロール**。Reviewer は書かない） | **prose のみ** |
+| 決定サマリ・`HANDOVER.md` に機密情報を書かない | 全ロール | **prose のみ**（git 管理対象＝公開されうるが、機構的なフィルタは無い） |
 
 **read-only ロールの担保を hook で強化する作業は後続タスク `toolkit-hardening`（C群）に分離してある。** 現時点で「Reviewer はコードを書き換えられない」と言い切れるのは `Edit` / `NotebookEdit` / `Skill` の経路までであり、`Bash` 経由は prose（システムプロンプトの指示）に依存する。この区別を持たないまま「機構で守られている」と考えるのが最も危険な状態なので明記しておく。
 
@@ -294,7 +328,7 @@ skill の `agent:` に素の名前（`planner`）を書くと、エラーも警�
 │       ├── agents/                 # ロール定義5本
 │       └── skills/
 │           ├── workflow-conventions/   # 全ロールが preload する共通規約
-│           │   └── templates/          # ドキュメントテンプレート6本（同梱）
+│           │   └── templates/          # ドキュメントテンプレート8本（同梱）
 │           ├── task-start/             # 準備用（ロールを起動しない）
 │           └── {requirements,investigate,design,
 │                review-requirements,review-design,review-impl,implement}/
@@ -305,7 +339,7 @@ skill の `agent:` に素の名前（`planner`）を書くと、エラーも警�
 
 `plugins/` 配下が配布物。**テスト専用の skill やプローブを混ぜないこと**（動的検査は `$TMPDIR` の plugin コピー側に足す）。
 
-`docs/tasks/` / `docs/SESSION_LOG.md` / `docs/decisions_log.md` は gitignore している（本リポジトリはワークフロー定義の置き場であり、個別タスクの実績を蓄える場所ではないため）。**その結果として成果物の旧版は git から復元できないので、改訂時は `docs/tasks/<task_name>/archive/<name>_v<N>.md` へ手動退避する**（詳細は [`CLAUDE.md`](./CLAUDE.md)）。
+`docs/tasks/` / `docs/SESSION_LOG.md` / `docs/decisions_log.md` は gitignore している（本リポジトリはワークフロー定義の置き場であり、個別タスクの実績を蓄える場所ではないため）。**その結果として成果物の旧版は git から復元できないので、改訂時は `docs/tasks/<task_name>/archive/<name>_v<N>.md` へ手動退避する**（`docs/tasks/` を gitignore しているため、規約の2段判定では**退避必須側**になる。詳細は [`CLAUDE.md`](./CLAUDE.md)）。
 
 ### 後続タスク: `toolkit-hardening`（C群）
 
